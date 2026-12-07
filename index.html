@@ -108,11 +108,11 @@ S:[["சேவைகள் காகிதத்தில் உள்ளன, �
 ["வரம்புகள்",[],["குறைந்த திறன்","தன்னார்வலர்களையும் நிதியையும் சார்ந்தது","மருத்துவ சிகிச்சைக்கு மாற்று அல்ல","அரசு ஆதரவு தேவை"]],
 ["இணைந்து செயல்படுதல்",["சமூக அமைப்புகள் நம்பிக்கையையும் மொழி அணுகலையும் கொண்டுவருகின்றன. அரசு நிலையான நிதியையும் மருத்துவப் பராமரிப்பையும் வழங்க முடியும். உண்மையான மாற்றத்துக்கு இரண்டும் தேவை."],[]]]};
 const $=id=>document.getElementById(id),R=document.documentElement,LC={en:"en-CA",pa:"pa-IN",ur:"ur-PK",ta:"ta-IN"};
-const U2={en:{menu:"Menu",resume:"Resume",lang:"Language",voice:"Voice",auto:"Automatic (best available)",size:"Text size",prog:"Reading progress"},
-pa:{menu:"ਮੀਨੂ",resume:"ਜਾਰੀ ਰੱਖੋ",lang:"ਭਾਸ਼ਾ",voice:"ਆਵਾਜ਼",auto:"ਆਪਣੇ ਆਪ (ਸਭ ਤੋਂ ਵਧੀਆ)",size:"ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ",prog:"ਪੜ੍ਹਨ ਦੀ ਪ੍ਰਗਤੀ"},
-ur:{menu:"مینو",resume:"جاری رکھیں",lang:"زبان",voice:"آواز",auto:"خودکار (بہترین دستیاب)",size:"متن کا سائز",prog:"پڑھنے کی پیش رفت"},
-ta:{menu:"பட்டியல்",resume:"தொடரவும்",lang:"மொழி",voice:"குரல்",auto:"தானியங்கி (சிறந்தது)",size:"எழுத்து அளவு",prog:"வாசிப்பு முன்னேற்றம்"}};
-let cur="en",fs=18,q=[],qi=0,st="idle",gen=0,voices=[],vsel="",cu=null,lastSec=null,rt=null;
+const U2={en:{menu:"Menu",resume:"Resume",lang:"Language",voice:"Voice",auto:"Automatic (best available)",size:"Text size",prog:"Reading progress",help:"Sound not starting? Turn up the media volume, switch off silent mode, and open this page in Safari or Chrome (not inside another app). Then press Listen again."},
+pa:{menu:"ਮੀਨੂ",resume:"ਜਾਰੀ ਰੱਖੋ",lang:"ਭਾਸ਼ਾ",voice:"ਆਵਾਜ਼",auto:"ਆਪਣੇ ਆਪ (ਸਭ ਤੋਂ ਵਧੀਆ)",size:"ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ",prog:"ਪੜ੍ਹਨ ਦੀ ਪ੍ਰਗਤੀ",help:"ਆਵਾਜ਼ ਨਹੀਂ ਆ ਰਹੀ? ਮੀਡੀਆ ਵਾਲੀਅਮ ਵਧਾਓ, ਸਾਇਲੈਂਟ ਮੋਡ ਬੰਦ ਕਰੋ, ਅਤੇ ਇਸ ਪੰਨੇ ਨੂੰ Safari ਜਾਂ Chrome ਵਿੱਚ ਖੋਲ੍ਹੋ (ਕਿਸੇ ਹੋਰ ਐਪ ਦੇ ਅੰਦਰ ਨਹੀਂ)। ਫਿਰ ਦੁਬਾਰਾ ਸੁਣੋ ਦਬਾਓ।"},
+ur:{menu:"مینو",resume:"جاری رکھیں",lang:"زبان",voice:"آواز",auto:"خودکار (بہترین دستیاب)",size:"متن کا سائز",prog:"پڑھنے کی پیش رفت",help:"آواز نہیں آ رہی؟ میڈیا والیوم بڑھائیں، سائلنٹ موڈ بند کریں، اور اس صفحے کو Safari یا Chrome میں کھولیں (کسی اور ایپ کے اندر نہیں)۔ پھر دوبارہ سنیں دبائیں۔"},
+ta:{menu:"பட்டியல்",resume:"தொடரவும்",lang:"மொழி",voice:"குரல்",auto:"தானியங்கி (சிறந்தது)",size:"எழுத்து அளவு",prog:"வாசிப்பு முன்னேற்றம்",help:"ஒலி வரவில்லையா? மீடியா ஒலியளவை அதிகரிக்கவும், அமைதி முறையை அணைக்கவும், இந்தப் பக்கத்தை Safari அல்லது Chrome இல் திறக்கவும் (வேறு செயலிக்குள் அல்ல). பின்னர் மீண்டும் கேளுங்கள் என்பதை அழுத்தவும்."}};
+let cur="en",fs=18,q=[],qi=0,st="idle",gen=0,voices=[],vsel="",cu=null,lastSec=null,rt=null,wd=null,sg=-1;
 const rm=matchMedia("(prefers-reduced-motion: reduce)").matches,SS="speechSynthesis" in window;
 const norm=t=>t.replace(/\s*\([^()]*\d{4}[^()]*\)/g,"").replace(/B\.C\./g,"British Columbia").replace(/ਬੀ\.ਸੀ\./g,"ਬ੍ਰਿਟਿਸ਼ ਕੋਲੰਬੀਆ").replace(/பி\.சி\./g,"பிரிட்டிஷ் கொலம்பியா").replace(/\s+/g," ").trim();
 const langV=()=>voices.filter(v=>v.lang.toLowerCase().replace("_","-").startsWith(D[cur].v));
@@ -127,13 +127,16 @@ function build(){const d=D[cur];q=[];const add=(t,el,dot)=>{let s=norm(t);if(!s)
 add(d.t+". "+d.s,null,0);document.querySelectorAll("#content section").forEach(sec=>sec.querySelectorAll("h2,p,li").forEach(e=>add(e.textContent,sec,e.tagName!=="P")));
 $("prog").max=Math.max(0,q.length-1);$("prog").value=0;qi=0}
 function speakAt(i){if(!SS)return;qi=i;if(qi>=q.length){stop();return}
-const it=q[qi],g=++gen;speechSynthesis.cancel();
-setTimeout(()=>{if(g!==gen)return;const u=new SpeechSynthesisUtterance(it.t),v=best();u.lang=v?v.lang:LC[cur];if(v)u.voice=v;u.rate=parseFloat($("rate").value);u.pitch=1;
-u.onend=()=>{if(g===gen)speakAt(qi+1)};u.onerror=e=>{if(g===gen&&e.error!=="canceled"&&e.error!=="interrupted")speakAt(qi+1)};cu=u;speechSynthesis.speak(u)},60);
+const it=q[qi],g=++gen,busy=speechSynthesis.speaking||speechSynthesis.pending;
+if(busy)speechSynthesis.cancel();
+const go=()=>{if(g!==gen)return;const u=new SpeechSynthesisUtterance(it.t),v=best();u.lang=v?v.lang:LC[cur];if(v)u.voice=v;u.rate=parseFloat($("rate").value);u.pitch=1;u.volume=1;
+u.onstart=()=>{sg=g;$("note").hidden=true};u.onend=()=>{if(g===gen)speakAt(qi+1)};u.onerror=e=>{if(g===gen&&e.error!=="canceled"&&e.error!=="interrupted")speakAt(qi+1)};cu=u;try{speechSynthesis.resume()}catch(e){}speechSynthesis.speak(u)};
+if(busy)setTimeout(go,60);else go();
+clearTimeout(wd);wd=setTimeout(()=>{if(g===gen&&sg!==g&&st==="play"){$("note").textContent=U2[cur].help;$("note").hidden=false}},3000);
 mark(it);$("prog").value=qi;ui()}
-function play(){if(!SS||!q.length)return;if(D[cur].v!=="en"&&!best()){$("note").hidden=false;return}$("note").hidden=true;st="play";speakAt(qi)}
-function pause(){gen++;if(SS)speechSynthesis.cancel();st="pause";ui()}
-function stop(){gen++;if(SS)speechSynthesis.cancel();st="idle";qi=0;clearMark();$("prog").value=0;ui()}
+function play(){if(!SS||!q.length)return;if(D[cur].v!=="en"&&!best()){$("note").textContent=D[cur].u[4];$("note").hidden=false;return}$("note").hidden=true;st="play";speakAt(qi)}
+function pause(){gen++;clearTimeout(wd);if(SS)speechSynthesis.cancel();st="pause";ui()}
+function stop(){gen++;clearTimeout(wd);if(SS)speechSynthesis.cancel();st="idle";qi=0;clearMark();$("prog").value=0;ui()}
 function again(){if(st==="play"){clearTimeout(rt);rt=setTimeout(()=>speakAt(qi),150)}}
 function render(){stop();const d=D[cur],u=U2[cur];R.lang=d.v;R.dir=d.rtl?"rtl":"ltr";document.title=d.t;
 $("kick").textContent=d.k;$("title").textContent=d.t;$("sub").textContent=d.s;$("foot").textContent=d.f;
