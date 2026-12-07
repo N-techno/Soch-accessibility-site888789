@@ -30,7 +30,7 @@ ul{margin:.3em 0 0;padding-inline-start:1.2em}li{margin:.35em 0}p{margin:.5em 0}
 [lang="ta"]{font-family:"Noto Sans Tamil","DM Sans",sans-serif;line-height:1.9}
 [lang="ur"]{font-family:"Noto Nastaliq Urdu",serif;line-height:2.4}
 footer{color:var(--mut);font-size:.85rem}
-[hidden]{display:none!important}
+[hidden],#note{display:none!important}
 #panel{max-width:760px;margin:10px auto 0;display:grid;gap:10px;max-height:60vh;overflow:auto;padding-bottom:6px}
 #panel label{flex-wrap:wrap;color:var(--ink);font-size:1rem}
 select{font:inherit;min-height:44px;padding:6px 10px;border-radius:10px;border:2px solid var(--acc);background:var(--bg);color:var(--ink);max-width:100%}
@@ -115,9 +115,10 @@ ta:{menu:"பட்டியல்",resume:"தொடரவும்",lang:"ம�
 let cur="en",fs=18,q=[],qi=0,st="idle",gen=0,voices=[],vsel="",cu=null,lastSec=null,rt=null,wd=null,sg=-1;
 const rm=matchMedia("(prefers-reduced-motion: reduce)").matches,SS="speechSynthesis" in window;
 const norm=t=>t.replace(/\s*\([^()]*\d{4}[^()]*\)/g,"").replace(/B\.C\./g,"British Columbia").replace(/ਬੀ\.ਸੀ\./g,"ਬ੍ਰਿਟਿਸ਼ ਕੋਲੰਬੀਆ").replace(/பி\.சி\./g,"பிரிட்டிஷ் கொலம்பியா").replace(/\s+/g," ").trim();
-const langV=()=>voices.filter(v=>v.lang.toLowerCase().replace("_","-").startsWith(D[cur].v));
+const NM={pa:/punjabi|panjabi|gurmukhi/i,ur:/urdu/i,ta:/tamil/i};
+const langV=()=>voices.filter(v=>v.lang.toLowerCase().replace("_","-").startsWith(D[cur].v)||(NM[D[cur].v]&&NM[D[cur].v].test(v.name)));
 function score(v){const n=v.name;let s=0;if(/natural|neural|online/i.test(n))s+=10;if(/google/i.test(n))s+=5;if(/premium|enhanced/i.test(n))s+=4;if(/compact/i.test(n))s-=10;if(cur==="en"&&/en[-_](CA|US|GB)/i.test(v.lang))s+=2;return s}
-function best(){const l=langV();if(vsel){const m=l.find(v=>v.voiceURI===vsel);if(m)return m}return l.sort((a,b)=>score(b)-score(a))[0]||null}
+function best(){if(SS){const f=speechSynthesis.getVoices();if(f&&f.length)voices=f}const l=langV();if(vsel){const m=l.find(v=>v.voiceURI===vsel);if(m)return m}return l.sort((a,b)=>score(b)-score(a))[0]||null}
 function fillVoices(){const l=langV().sort((a,b)=>score(b)-score(a));$("voiceSel").innerHTML='<option value="">'+U2[cur].auto+'</option>'+l.map(v=>'<option value="'+v.voiceURI+'">'+v.name+'</option>').join("");$("voiceSel").value=vsel}
 function ui(){const d=D[cur],u=U2[cur];$("main").textContent=st==="play"?d.u[1]:st==="pause"?u.resume:d.u[0];$("stop").textContent=d.u[2];$("stop").disabled=st==="idle"&&qi===0;
 const o=!$("panel").hidden;$("menuBtn").textContent=u.menu+(o?" \u25B4":" \u25BE");$("menuBtn").setAttribute("aria-expanded",o)}
@@ -126,18 +127,17 @@ function mark(it){if(!it||!it.el||it.el===lastSec)return;clearMark();it.el.class
 function build(){const d=D[cur];q=[];const add=(t,el,dot)=>{let s=norm(t);if(!s)return;if(dot&&!/[.!?\u0964\u06D4]$/.test(s))s+=".";(s.match(/[^.!?\u0964\u06D4]+[.!?\u0964\u06D4]*/g)||[s]).forEach(x=>{x=x.trim();if(x)q.push({t:x,el})})};
 add(d.t+". "+d.s,null,0);document.querySelectorAll("#content section").forEach(sec=>sec.querySelectorAll("h2,p,li").forEach(e=>add(e.textContent,sec,e.tagName!=="P")));
 $("prog").max=Math.max(0,q.length-1);$("prog").value=0;qi=0}
-function speakAt(i){if(!SS)return;qi=i;if(qi>=q.length){stop();return}
-const it=q[qi],g=++gen,busy=speechSynthesis.speaking||speechSynthesis.pending;
-if(busy)speechSynthesis.cancel();
-const go=()=>{if(g!==gen)return;const u=new SpeechSynthesisUtterance(it.t),v=best();u.lang=v?v.lang:LC[cur];if(v)u.voice=v;u.rate=parseFloat($("rate").value);u.pitch=1;u.volume=1;
-u.onstart=()=>{sg=g;$("note").hidden=true};u.onend=()=>{if(g===gen)speakAt(qi+1)};u.onerror=e=>{if(g===gen&&e.error!=="canceled"&&e.error!=="interrupted")speakAt(qi+1)};cu=u;try{speechSynthesis.resume()}catch(e){}speechSynthesis.speak(u)};
-if(busy)setTimeout(go,60);else go();
-clearTimeout(wd);wd=setTimeout(()=>{if(g===gen&&sg!==g&&st==="play"){$("note").textContent=U2[cur].help;$("note").hidden=false}},3000);
+function speakAt(i,r){if(!SS)return;qi=i;if(qi>=q.length){stop();return}
+const it=q[qi],g=++gen;
+if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();
+const u=new SpeechSynthesisUtterance(it.t),v=best();u.lang=v?v.lang:LC[cur];if(v)u.voice=v;u.rate=parseFloat($("rate").value);u.pitch=1;u.volume=1;
+u.onstart=()=>{sg=g;$("note").hidden=true};u.onend=()=>{if(g===gen)speakAt(qi+1)};u.onerror=e=>{if(g===gen&&e.error!=="canceled"&&e.error!=="interrupted")speakAt(qi+1)};cu=u;
+try{speechSynthesis.resume()}catch(e){}speechSynthesis.speak(u);
+clearTimeout(wd);wd=setTimeout(()=>{if(g===gen&&st==="play"&&sg!==g&&!speechSynthesis.speaking){if(!r)speakAt(qi,1);else stop()}},1500);
 mark(it);$("prog").value=qi;ui()}
-function play(){if(!SS||!q.length)return;if(D[cur].v!=="en"&&!best()){$("note").textContent=D[cur].u[4];$("note").hidden=false;return}$("note").hidden=true;st="play";speakAt(qi)}
+function play(){if(!SS||!q.length)return;$("note").hidden=true;st="play";speakAt(qi)}
 function pause(){gen++;clearTimeout(wd);if(SS)speechSynthesis.cancel();st="pause";ui()}
 function stop(){gen++;clearTimeout(wd);if(SS)speechSynthesis.cancel();st="idle";qi=0;clearMark();$("prog").value=0;ui()}
-function again(){if(st==="play"){clearTimeout(rt);rt=setTimeout(()=>speakAt(qi),150)}}
 function render(){stop();const d=D[cur],u=U2[cur];R.lang=d.v;R.dir=d.rtl?"rtl":"ltr";document.title=d.t;
 $("kick").textContent=d.k;$("title").textContent=d.t;$("sub").textContent=d.s;$("foot").textContent=d.f;
 $("llang").textContent=u.lang;$("lvoice").textContent=u.voice;$("lsp").textContent=d.u[3];$("lsz").textContent=u.size;$("prog").setAttribute("aria-label",u.prog);
@@ -147,8 +147,8 @@ $("langSel").value=cur;fillVoices();build();ui()}
 $("main").onclick=()=>{st==="play"?pause():play()};
 $("stop").onclick=stop;
 $("prog").oninput=()=>{qi=+$("prog").value;if(st==="play")speakAt(qi);else{st=q.length?"pause":"idle";mark(q[qi]);ui()}};
-$("rate").oninput=()=>{$("rv").textContent=parseFloat($("rate").value).toFixed(2)+"x";again()};
-$("voiceSel").onchange=()=>{vsel=$("voiceSel").value;again()};
+$("rate").oninput=()=>{$("rv").textContent=parseFloat($("rate").value).toFixed(2)+"x"};$("rate").onchange=()=>{if(st==="play")speakAt(qi)};
+$("voiceSel").onchange=()=>{vsel=$("voiceSel").value;if(st==="play")speakAt(qi)};
 $("langSel").onchange=()=>{cur=$("langSel").value;vsel="";render()};
 $("menuBtn").onclick=()=>{$("panel").hidden=!$("panel").hidden;ui()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("panel").hidden){$("panel").hidden=true;ui();$("menuBtn").focus()}});
